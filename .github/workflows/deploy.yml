@@ -1,0 +1,126 @@
+name: Deploy to Firebase Hosting
+
+# Full CI (ci.yml), then: push to develop → staging, PR to main → temporary preview channel
+# (staging build), push to main → production. Then the e2e suite runs against the deployed URL
+# (real headers, CSP, redirects).
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+    secrets: inherit
+
+  deploy:
+    needs: ci
+    # Off until the repository variable DEPLOY_ENABLED is "true" (needs Workload Identity
+    # Federation). PRs from forks never reach the deploy job or its credentials.
+    if: >-
+      vars.DEPLOY_ENABLED == 'true' &&
+      (github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment:
+      name: ${{ github.event_name == 'pull_request' && 'preview' || (github.ref_name == 'main' && 'production' || 'staging') }}
+    permissions:
+      contents: read
+      id-token: write # OIDC for Workload Identity Federation (no keys in the repo)
+    outputs:
+      url: ${{ steps.preview.outputs.url || steps.live.outputs.url }}
+    env:
+      # Hosting target and project alias, both defined in .firebaserc.
+      TARGET: ${{ github.ref_name == 'main' && 'production' || 'staging' }}
+      FIREBASE_CLI: firebase-tools@15.33.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .nvmrc
+          sparse-checkout-cone-mode: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ github.ref_name == 'main' && 'site' || 'site-staging' }}
+          path: ${{ github.ref_name == 'main' && 'dist/guyacevedo-portfolio/browser' || 'dist/guyacevedo-portfolio-staging/browser' }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: firebase-config
+      - name: Firebase projects and address of the site
+        id: site
+        env:
+          FIREBASERC: ${{ secrets.FIREBASERC }}
+          OUT: ${{ github.ref_name == 'main' && 'dist/guyacevedo-portfolio/browser' || 'dist/guyacevedo-portfolio-staging/browser' }}
+        run: |
+          test -n "$FIREBASERC" || { echo "::error::Missing secret FIREBASERC"; exit 1; }
+          printf '%s' "$FIREBASERC" | base64 -d > .firebaserc
+          url=$(grep -o '<link rel="canonical" href="[^"]*' "$OUT/index.html" | sed 's/.*href="//; s#/$##')
+          case "$url" in
+            ''|*example.com*) echo "::error::The site was built with the example configuration"; exit 1 ;;
+          esac
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+      - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+          create_credentials_file: true
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - name: Deploy preview channel
+        id: preview
+        if: github.event_name == 'pull_request'
+        env:
+          CHANNEL: pr-${{ github.event.number }}
+        run: |
+          npx --yes "$FIREBASE_CLI" hosting:channel:deploy "$CHANNEL" --only staging --expires 7d \
+            --project "$TARGET" --non-interactive --json > deploy.json
+          url=$(node -e "const r=require('./deploy.json').result;console.log(Object.values(r)[0].url)")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "### Preview: $url" >> "$GITHUB_STEP_SUMMARY"
+      - name: Deploy staging or production
+        id: live
+        if: github.event_name != 'pull_request'
+        env:
+          SITE_URL: ${{ steps.site.outputs.url }}
+        run: |
+          npx --yes "$FIREBASE_CLI" deploy --only "hosting:$TARGET" --project "$TARGET" \
+            --message "$GITHUB_SHA" --non-interactive
+          echo "url=$SITE_URL" >> "$GITHUB_OUTPUT"
+
+  smoke:
+    name: Smoke test on the deployed site (real Firebase headers and CSP)
+    needs: deploy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm e2e:install
+      - run: pnpm e2e --project=desktop
+        env:
+          E2E_BASE_URL: ${{ needs.deploy.outputs.url }}
+          SITE_ENV: ${{ github.ref_name == 'main' && 'production' || 'staging' }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: smoke-report
+          path: playwright-report
+          retention-days: 7

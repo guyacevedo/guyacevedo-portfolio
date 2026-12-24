@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Guy Acevedo · Ingeniero de Sistemas</title>
+    <base href="/" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, interactive-widget=resizes-content"
+    />
+    <meta
+      name="description"
+      content="Guy Acevedo, Ingeniero de Sistemas. Páginas web y apps que funcionan para tu negocio: del diseño a la publicación."
+    />
+    <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#172036" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <!-- Applies saved theme / a11y preferences before first paint (no white flash in dark mode).
+         Keep in sync with PreferencesStore. Its SHA-256 is allowed in firebase.json CSP: update it if this changes. -->
+    <script>
+      (function () {
+        try {
+          var r = document.documentElement;
+          if (localStorage.getItem('ga-consent')) r.classList.add('consent-set');
+          var p = JSON.parse(localStorage.getItem('ga-preferences') || 'null');
+          if (!p) return;
+          var map = {
+            dark: 'dark',
+            highContrast: 'high-contrast',
+            underlineLinks: 'underline-links',
+            reduceMotion: 'reduce-motion',
+            readableFont: 'readable-font',
+            bigCursor: 'big-cursor',
+          };
+          for (var k in map) if (p[k]) r.classList.add(map[k]);
+          if (p.fontScale) r.style.setProperty('--font-scale', String(p.fontScale));
+          if (p.fontScale >= 1.12) r.classList.add('font-large');
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="icon" href="favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="alternate" type="text/markdown" title="llms.txt" href="llms.txt" />
+    <noscript>
+      <style>
+        .reveal {
+          opacity: 1 !important;
+          transform: none !important;
+          clip-path: none !important;
+        }
+      </style>
+    </noscript>
+  </head>
+  <body>
+    <app-root></app-root>
+    <noscript>Este sitio funciona mejor con JavaScript activado.</noscript>
+  </body>
+</html>

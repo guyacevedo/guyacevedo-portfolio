@@ -1,0 +1,16 @@
+import axe from 'axe-core';
+
+/**
+ * Runs axe-core on an element. `color-contrast` is disabled because jsdom does not
+ * compute styles; contrast is guaranteed by the design tokens.
+ */
+export async function a11yViolations(element: Element): Promise<axe.Result[]> {
+  const result = await axe.run(element, {
+    rules: { 'color-contrast': { enabled: false }, region: { enabled: false } },
+  });
+  return result.violations;
+}
+
+export function describeViolations(violations: axe.Result[]): string {
+  return violations.map((v) => `${v.id}: ${v.help} (${v.nodes.length})`).join('\n');
+}

@@ -1,0 +1,24 @@
+{
+  "projects": {
+    "default": "your-staging-project-id",
+    "staging": "your-staging-project-id",
+    "production": "your-production-project-id"
+  },
+  "targets": {
+    "your-staging-project-id": {
+      "hosting": {
+        "staging": [
+          "your-staging-project-id"
+        ]
+      }
+    },
+    "your-production-project-id": {
+      "hosting": {
+        "production": [
+          "your-production-project-id"
+        ]
+      }
+    }
+  },
+  "etags": {}
+}
