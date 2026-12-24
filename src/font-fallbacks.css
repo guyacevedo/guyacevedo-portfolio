@@ -1,0 +1,113 @@
+/*
+ * Stand-ins shown while the web fonts load: a font already on the device (Arial; Roboto on
+ * Android), resized to take the same space as the real one. Without them the text wraps
+ * differently when the fonts arrive and the page jumps (Cumulative Layout Shift).
+ */
+@font-face {
+  font-family: 'Bricolage Fallback';
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold');
+  font-weight: 100 900;
+  size-adjust: 102.8%;
+  ascent-override: 90.4%;
+  descent-override: 26.3%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Bricolage Fallback Android';
+  src: local('Roboto Bold'), local('Roboto-Bold'), local('Roboto');
+  font-weight: 100 900;
+  size-adjust: 109.9%;
+  ascent-override: 84.6%;
+  descent-override: 24.6%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'DM Sans Fallback';
+  src: local('Arial'), local('Liberation Sans');
+  font-weight: 100 599;
+  size-adjust: 103.5%;
+  ascent-override: 95.8%;
+  descent-override: 29.9%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'DM Sans Fallback Android';
+  src: local('Roboto'), local('Roboto-Regular');
+  font-weight: 100 599;
+  size-adjust: 104.2%;
+  ascent-override: 95.2%;
+  descent-override: 29.7%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'DM Sans Fallback';
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold');
+  font-weight: 600 900;
+  size-adjust: 101.6%;
+  ascent-override: 97.6%;
+  descent-override: 30.5%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'DM Sans Fallback Android';
+  src: local('Roboto Bold'), local('Roboto-Bold'), local('Roboto');
+  font-weight: 600 900;
+  size-adjust: 108.3%;
+  ascent-override: 91.6%;
+  descent-override: 28.6%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Outfit Fallback';
+  src: local('Arial'), local('Liberation Sans');
+  font-weight: 100 599;
+  size-adjust: 97.4%;
+  ascent-override: 102.6%;
+  descent-override: 26.7%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Outfit Fallback Android';
+  src: local('Roboto'), local('Roboto-Regular');
+  font-weight: 100 599;
+  size-adjust: 98.1%;
+  ascent-override: 102%;
+  descent-override: 26.5%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Outfit Fallback';
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold');
+  font-weight: 600 900;
+  size-adjust: 93.7%;
+  ascent-override: 106.7%;
+  descent-override: 27.7%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Outfit Fallback Android';
+  src: local('Roboto Bold'), local('Roboto-Bold'), local('Roboto');
+  font-weight: 600 900;
+  size-adjust: 99.9%;
+  ascent-override: 100.1%;
+  descent-override: 26%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Caveat Fallback';
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold');
+  font-weight: 100 900;
+  size-adjust: 67.3%;
+  ascent-override: 142.6%;
+  descent-override: 44.6%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Caveat Fallback Android';
+  src: local('Roboto Bold'), local('Roboto-Bold'), local('Roboto');
+  font-weight: 100 900;
+  size-adjust: 72.7%;
+  ascent-override: 132%;
+  descent-override: 41.2%;
+  line-gap-override: 0%;
+}

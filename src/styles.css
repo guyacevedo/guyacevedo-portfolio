@@ -2,7 +2,8 @@
 @import '@fontsource-variable/bricolage-grotesque';
 @import '@fontsource-variable/dm-sans';
 @import '@fontsource-variable/outfit';
-@import '@fontsource/caveat/700.css';
+@import '@fontsource/caveat/latin-700.css';
+@import './font-fallbacks.css';
 
 /* Dark mode is driven by the PreferencesStore (`.dark` on <html>). */
 @custom-variant dark (&:where(.dark, .dark *));
@@ -56,10 +57,14 @@
   --color-on-accent: var(--c-on-accent);
   --color-whatsapp: var(--c-whatsapp);
 
-  --font-display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
-  --font-sans: 'DM Sans Variable', system-ui, sans-serif;
-  --font-brand: 'Outfit Variable', system-ui, sans-serif;
-  --font-note: 'Caveat', cursive;
+  --font-display:
+    'Bricolage Grotesque Variable', 'Bricolage Fallback', 'Bricolage Fallback Android', system-ui,
+    sans-serif;
+  --font-sans:
+    'DM Sans Variable', 'DM Sans Fallback', 'DM Sans Fallback Android', system-ui, sans-serif;
+  --font-brand:
+    'Outfit Variable', 'Outfit Fallback', 'Outfit Fallback Android', system-ui, sans-serif;
+  --font-note: 'Caveat', 'Caveat Fallback', 'Caveat Fallback Android', cursive;
 
   --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
 }

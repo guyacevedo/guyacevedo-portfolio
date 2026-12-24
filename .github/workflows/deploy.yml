@@ -25,9 +25,11 @@ jobs:
   deploy:
     needs: ci
     # Off until the repository variable DEPLOY_ENABLED is "true" (needs Workload Identity
-    # Federation). PRs from forks never reach the deploy job or its credentials.
+    # Federation). PRs from forks never reach the deploy job or its credentials, and Dependabot
+    # has no access to the secrets: its PRs only run CI.
     if: >-
       vars.DEPLOY_ENABLED == 'true' &&
+      github.actor != 'dependabot[bot]' &&
       (github.event_name != 'pull_request' ||
       github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-24.04
