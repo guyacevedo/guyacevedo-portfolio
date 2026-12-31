@@ -46,7 +46,7 @@
     "lucide": "^1.94.0",
     "marked": "^18.4.2",
     "rxjs": "~7.8.0",
-    "simple-icons": "^16.41.0",
+    "simple-icons": "^16.42.0",
     "tslib": "^2.3.0"
   },
   "devDependencies": {
